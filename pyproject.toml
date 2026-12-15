@@ -8,10 +8,9 @@ dynamic = ["readme", "version"]
 description = "Proxmox Mail Gateway Exporter for Prometheus"
 authors = [{name = "Nicolo Lüscher", email = "nicolo.luescher@gmail.com"}, {name = "Natron Tech AG", email = "info@natron.io"}]
 license = {text = "TBD"}
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 keywords = ["prometheus", "exporter", "proxmox", "pmg", "proxmox mail gateway", "monitoring"]
 classifiers = [
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -34,6 +33,20 @@ dependencies = [
 
 [project.scripts]
 pmg-exporter = "pmg_exporter.cli:cli"
+
+# PEP 735 dependency group: installed by `uv sync`, never part of the published
+# package metadata. Every dev tool is pinned here, through uv.lock, and nowhere
+# else: the pre-commit hooks and CI both call them with `uv run`, so one
+# Dependabot uv update moves them everywhere at once.
+[dependency-groups]
+dev = [
+    "bandit>=1.9.4",
+    "pre-commit>=4.7.0",
+    "pyright>=1.1.414",
+    "ruff>=0.17.7",
+    "zizmor>=1.33.1",
+]
+
 [tool.hatch.version]
 source = "vcs"
 
@@ -46,18 +59,13 @@ packages = ["src/pmg_exporter"]
 [tool.hatch.build.targets.sdist]
 include = ["src/**", "pyproject.toml", "README.md", "LICENSE"]
 
-[tool.black]
+[tool.ruff]
 line-length = 88
-target-version = ['py310']
-exclude = '''
-/(
-    \.git
-  | \.hg
-  | \.mypy_cache
-  | \.tox
-  | \.venv
-  | \.eggs
-  | build
-  | dist
-)/
-'''
+target-version = "py311"
+# Written by hatch-vcs at build time.
+extend-exclude = ["src/pmg_exporter/_version.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "C4", "I", "UP"]
+# Line length is left to the formatter.
+ignore = ["E501"]
