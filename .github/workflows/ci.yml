@@ -1,0 +1,45 @@
+name: CI
+
+# Runs on pull requests and on pushes to main only. Running on both
+# `push: [*]` and `pull_request: [*]` would execute every job twice for any
+# branch that has a PR open.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  lint:
+    name: Lint, type-check and audit workflows
+    runs-on: ubuntu-latest
+    # Granted per job, not at workflow level: a job-level permissions block
+    # replaces the workflow default rather than merging with it.
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      # --locked fails rather than silently re-resolving if uv.lock is stale
+      # relative to pyproject.toml.
+      - name: Install the dev environment
+        run: uv sync --locked
+
+      # The same hooks as locally (ruff, pyright, zizmor, uv lock --check,
+      # pre-commit-hooks, gitleaks), with the tool versions from uv.lock.
+      - name: Run pre-commit on all files
+        run: uv run --frozen pre-commit run --all-files --show-diff-on-failure
