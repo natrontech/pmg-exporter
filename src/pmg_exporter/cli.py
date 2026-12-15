@@ -1,7 +1,7 @@
-from argparse import ArgumentParser
+import asyncio
 import os
 import pathlib
-import asyncio
+from argparse import ArgumentParser
 
 from pmg_exporter import PMGExporter
 

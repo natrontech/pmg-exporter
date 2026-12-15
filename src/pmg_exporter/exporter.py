@@ -1,28 +1,25 @@
-from prometheus_client import start_http_server, REGISTRY
-
-from typing import Any
 import asyncio
+import logging
+from typing import Any
 
+from prometheus_client import REGISTRY, start_http_server
 from proxmoxer import ProxmoxAPI  # pyright: ignore[reportMissingTypeStubs]
 
 from pmg_exporter.collectors import (
-    ExporterCollector,
-    ClusterStatusCollector,
-    ClusterNodesCollector,
-    ClusterDomainsCollector,
     ClusterBackupCollector,
+    ClusterDomainsCollector,
+    ClusterNodesCollector,
+    ClusterStatusCollector,
+    ExporterCollector,
+    NodePostfixQueueCollector,
     NodeStatusCollector,
     NodeSubscriptionCollector,
-    NodePostfixQueueCollector,
     QuarantineSpamCollector,
     QuarantineVirusCollector,
     StatisticsMailcountCollector,
     VersionInfoCollector,
 )
-
 from pmg_exporter.config import load_config
-
-import logging
 
 logging.getLogger("pmg_exporter")
 

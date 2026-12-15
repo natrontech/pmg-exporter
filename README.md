@@ -3,7 +3,7 @@
 [![license](https://img.shields.io/github/license/natrontech/pmg-exporter)](https://github.com/natrontech/pmg-exporter/blob/main/LICENSE)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/natrontech/pmg-exporter/badge)](https://scorecard.dev/viewer/?uri=github.com/natrontech/pmg-exporter)
 [![release](https://img.shields.io/github/v/release/natrontech/pmg-exporter)](https://github.com/natrontech/pmg-exporter/releases)
-![Python version](https://img.shields.io/badge/python-3.10%2B-blue)
+![Python version](https://img.shields.io/badge/python-3.11%2B-blue)
 [![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
 
 PMG Exporter is a [Prometheus](https://prometheus.io/) exporter designed to monitor [Proxmox Mail Gateway](https://www.proxmox.com/en/products/proxmox-mail-gateway/overview) (PMG) instances and clusters. It collects various metrics related to the health and performance of PMG systems, making it easier to integrate PMG monitoring into your existing Prometheus setup.
@@ -84,3 +84,21 @@ docker run -d \
   --env-file /path/to/your/.env \
   ghcr.io/natrontech/pmg-exporter:latest
 ```
+
+## Development
+
+The development environment is managed with [uv](https://docs.astral.sh/uv/). `uv.lock` pins the runtime dependencies and every dev tool (ruff, pyright, bandit, pre-commit, zizmor); CI uses the same versions.
+
+```bash
+uv sync                                   # create .venv with the package and the dev tools
+uv run pre-commit install                 # run the hooks on every commit
+uv run pre-commit run --all-files         # everything CI's lint job runs
+uv run ruff check --fix . && uv run ruff format .
+uv run pyright                            # strict type checking
+uv run bandit -r src                      # security lint
+uv run zizmor .github                     # GitHub Actions audit
+uv run pmg-exporter --config-file /path/to/your/.env
+uv build                                  # wheel and sdist in dist/
+```
+
+To change a dependency, edit `pyproject.toml` and run `uv lock`.

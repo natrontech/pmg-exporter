@@ -1,26 +1,22 @@
-from .exporter import ExporterCollector
-
 from .cluster import (
-    ClusterStatusCollector,
-    ClusterNodesCollector,
-    ClusterDomainsCollector,
     ClusterBackupCollector,
+    ClusterDomainsCollector,
+    ClusterNodesCollector,
+    ClusterStatusCollector,
 )
+from .exporter import ExporterCollector
 from .node import (
+    NodePostfixQueueCollector,
     NodeStatusCollector,
     NodeSubscriptionCollector,
-    NodePostfixQueueCollector,
 )
-
 from .quarantine import (
     QuarantineSpamCollector,
     QuarantineVirusCollector,
 )
-
 from .statistics import (
     StatisticsMailcountCollector,
 )
-
 from .version import (
     VersionInfoCollector,
 )

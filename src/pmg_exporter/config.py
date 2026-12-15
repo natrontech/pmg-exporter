@@ -1,5 +1,6 @@
-from dotenv import load_dotenv
 import os
+
+from dotenv import load_dotenv
 
 
 def load_config(config_file: str) -> dict[str, str | bool]:

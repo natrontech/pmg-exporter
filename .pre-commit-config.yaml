@@ -10,30 +10,52 @@ repos:
       - id: fix-byte-order-marker
       - id: check-executables-have-shebangs
       - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
     hooks:
       - id: gitleaks
 
-  # Python formatter: black
-  - repo: https://github.com/psf/black
-    rev: 26.5.1
+  # Every Python tool runs from the uv-managed environment, so its version
+  # comes from uv.lock alone: the hooks, CI and a manual `uv run ...` cannot
+  # drift apart, and one Dependabot uv update moves all three. Needs uv on
+  # PATH (https://docs.astral.sh/uv/).
+  - repo: local
     hooks:
-      - id: black
-        language_version: python3
+      - id: uv-lock
+        name: uv.lock matches pyproject.toml
+        entry: uv lock --check
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
 
-  # Linting: flake8
-  - repo: https://github.com/pycqa/flake8
-    rev: 7.3.0
-    hooks:
-      - id: flake8
-        additional_dependencies:
-          - flake8-bugbear
-          - flake8-comprehensions
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --frozen ruff check --fix --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
 
-  # Static typing: pyright (strict)
-  - repo: https://github.com/RobertCraigie/pyright-python
-    rev: v1.1.411
-    hooks:
-    - id: pyright
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+
+      # Static typing: pyright (strict, see pyrightconfig.json)
+      - id: pyright
+        name: pyright
+        entry: uv run --frozen pyright
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: false
+
+      - id: zizmor
+        name: zizmor (GitHub Actions security)
+        entry: uv run --frozen zizmor --no-progress
+        language: system
+        files: ^\.github/(workflows/.*\.ya?ml|dependabot\.yml)$

@@ -34,16 +34,14 @@ classifiers = [
 ]
 ```
 
-### 3. Update hardcoded Python version in workflows
+Then run `uv lock` so [uv.lock](uv.lock) matches, and bump `target-version` under `[tool.ruff]` when raising the floor.
 
-Two workflows hardcode the Python version and must be updated manually:
+### 3. Update hardcoded Python version in workflows and the Dockerfile
 
-- [.github/workflows/release.yml](.github/workflows/release.yml) — `python-version: "3.12"`
-- [.github/workflows/bandit.yml](.github/workflows/bandit.yml) — `python-version: "3.12"`
+- [.github/workflows/release.yml](.github/workflows/release.yml) — `python-version: "3.14"` (setup-uv, used by `uv build`)
+- [Dockerfile](Dockerfile) — the `python:<version>-slim@sha256:...` base image, in both stages
 
-The following workflow uses `python-version: '3.x'` and picks up any available version automatically — no changes needed:
-
-- [.github/workflows/python-lint.yml](.github/workflows/python-lint.yml)
+[.github/workflows/ci.yml](.github/workflows/ci.yml) and [.github/workflows/bandit.yml](.github/workflows/bandit.yml) let uv pick an interpreter that satisfies `requires-python` — no changes needed.
 
 ### 4. Update GitHub Actions versions
 
@@ -77,7 +75,7 @@ Actions used across the workflows:
 |---|---|
 | `actions/checkout` | all |
 | `actions/dependency-review-action` | dependency-review.yml |
-| `actions/setup-python` | release.yml, python-lint.yml, bandit.yml |
+| `astral-sh/setup-uv` | ci.yml, bandit.yml, release.yml |
 | `actions/upload-artifact` | release.yml, scorecard.yml |
 | `actions/download-artifact` | release.yml |
 | `anchore/sbom-action` | release.yml |
@@ -93,24 +91,31 @@ Actions used across the workflows:
 | `slsa-framework/slsa-verifier` | release-verification.yml |
 | `softprops/action-gh-release` | release.yml |
 
+After changing a workflow, run `uv run zizmor .github`.
+
 ### 5. Update pre-commit hooks
 
 [.pre-commit-config.yaml](.pre-commit-config.yaml) pins the `rev` of each hook repository. Update all revisions to their latest tags:
 
 ```bash
-pre-commit autoupdate
+uv run pre-commit autoupdate
 ```
 
-This updates the `rev` fields for all repos in [.pre-commit-config.yaml](.pre-commit-config.yaml):
+This updates the `rev` fields for the remote hook repos in [.pre-commit-config.yaml](.pre-commit-config.yaml):
 - `pre-commit/pre-commit-hooks`
 - `gitleaks/gitleaks`
-- `psf/black`
-- `pycqa/flake8`
-- `RobertCraigie/pyright-python`
+
+The Python tools (ruff, pyright, zizmor) run as local hooks through `uv run`, so their versions come from [uv.lock](uv.lock). Update them with:
+
+```bash
+uv lock --upgrade
+```
 
 ### 6. Verify
 
 ```bash
-pip install hatch
-hatch build
+uv lock --check
+uv sync --locked
+uv run pre-commit run --all-files
+uv build
 ```

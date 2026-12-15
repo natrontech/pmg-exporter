@@ -1,3 +1,13 @@
+# Ecosystems that carry versions in this repository:
+#   github-actions  .github/workflows/*.yml (pinned by SHA, version in a comment)
+#   uv              pyproject.toml + uv.lock: the runtime dependencies and every
+#                   dev tool (ruff, pyright, bandit, pre-commit, zizmor); the
+#                   pre-commit hooks and CI run them through `uv run`, so this
+#                   one update covers hooks and CI alike
+#   pre-commit      .pre-commit-config.yaml revs of the non-Python hooks
+#                   (pre-commit-hooks, gitleaks)
+#   docker          Dockerfile images: the python base image and the uv image
+#                   (a named stage, since Dependabot only updates FROM lines)
 version: 2
 updates:
   - package-ecosystem: "github-actions"
@@ -20,7 +30,7 @@ updates:
         patterns:
           - "*"
 
-  - package-ecosystem: "pip"
+  - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
@@ -51,3 +61,23 @@ updates:
       - "dependencies"
       - "docker"
     open-pull-requests-limit: 5
+
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "thursday"
+      time: "06:00"
+      timezone: "Europe/Zurich"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ":seedling:"
+    labels:
+      - "dependencies"
+      - "pre-commit"
+    open-pull-requests-limit: 5
+    groups:
+      pre-commit-hooks:
+        patterns:
+          - "*"

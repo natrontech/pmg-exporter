@@ -44,11 +44,13 @@ Versions follow [Semantic Versioning](https://semver.org/) terminology and are e
 
 ## Pre-Commit
 
-Please install [pre-commit](https://pre-commit.com/) to enforce some pre-commit checks.
-After cloning the repository, you will need to install the hook script manually:
+We use [pre-commit](https://pre-commit.com/) to enforce some pre-commit checks.
+The hooks run the Python tools through [uv](https://docs.astral.sh/uv/), so uv must be on your `PATH`.
+After cloning the repository, install the dev environment and the hook script:
 
 ```bash
-pre-commit install
+uv sync
+uv run pre-commit install
 ```
 
 ## Python type checking
@@ -58,23 +60,18 @@ If you are using VSCode, you can install the [Pyright extension](https://marketp
 ## Python dependencies
 Use standard library tools whenever possible. Only use third-party tools when absolutely necessary. Your PR will be rejected if it introduces unnecessary dependencies.
 
-Use [pip](https://pip.pypa.io/en/stable/) to manage Python dependencies.
-We recommend using [venv](https://docs.python.org/3/library/venv.html) to create a virtual environment for development.
-You can create an editable install of the package with:
+Use [uv](https://docs.astral.sh/uv/) to manage Python dependencies. `uv sync` creates `.venv` with an editable install of the package and the dev tools pinned in `uv.lock`.
+After changing dependencies in `pyproject.toml`, update the lockfile with:
 ```bash
-python -m pip install -e .
+uv lock
 ```
 
 ## Python code style
-We use [black](https://black.readthedocs.io/en/stable/) to format Python code.
+We use [ruff](https://docs.astral.sh/ruff/) to lint and format Python code.
 You can run it manually with:
 ```bash
-black .
-```
-We use [flake8](https://flake8.pycqa.org/en/latest/) to check Python code style.
-You can run it manually with:
-```bash
-flake8 .
+uv run ruff check --fix .
+uv run ruff format .
 ```
 
 ## Reporting Issues

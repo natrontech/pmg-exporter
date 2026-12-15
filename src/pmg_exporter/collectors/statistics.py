@@ -1,11 +1,9 @@
+import logging
 from typing import Any, cast
 
 from prometheus_client.core import CounterMetricFamily
 from prometheus_client.registry import Collector
-
 from proxmoxer import ProxmoxAPI  # pyright: ignore[reportMissingTypeStubs]
-
-import logging
 
 logging.getLogger("pmg_exporter")
 
