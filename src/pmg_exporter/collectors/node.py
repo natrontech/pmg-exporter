@@ -1,13 +1,10 @@
+import logging
+from datetime import datetime
 from typing import Any, cast
 
 from prometheus_client.core import GaugeMetricFamily
 from prometheus_client.registry import Collector
-
 from proxmoxer import ProxmoxAPI  # type: ignore
-
-import logging
-
-from datetime import datetime
 
 logging.getLogger("pmg_exporter")
 
@@ -68,7 +65,8 @@ class NodeStatusCollector(Collector):
         )
 
         status = cast(
-            dict[str, Any], self.proxmox.nodes(node).status.get()  # type: ignore
+            dict[str, Any],
+            self.proxmox.nodes(node).status.get(),  # type: ignore
         )
 
         node_insync_metric.add_metric(
