@@ -6,10 +6,8 @@
 #                   one update covers hooks and CI alike
 #   pre-commit      .pre-commit-config.yaml revs of the non-Python hooks
 #                   (pre-commit-hooks, gitleaks)
-#   docker          Dockerfile python base image
-#
-# Not covered: the uv image in the Dockerfile's `COPY --from=` line. Bump its
-# tag and digest by hand.
+#   docker          Dockerfile images: the python base image and the uv image
+#                   (a named stage, since Dependabot only updates FROM lines)
 version: 2
 updates:
   - package-ecosystem: "github-actions"
