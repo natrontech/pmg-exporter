@@ -1,4 +1,4 @@
-from typing import Optional, Any, cast
+from typing import Any, cast
 
 from prometheus_client.core import GaugeMetricFamily
 from prometheus_client.registry import Collector
@@ -35,7 +35,7 @@ AGE_BUCKETS: list[str] = [
 ]
 
 
-def get_single_node_name(proxmox: ProxmoxAPI) -> Optional[str]:
+def get_single_node_name(proxmox: ProxmoxAPI) -> str | None:
     """
     Return the first node name from proxmox, or None if there are no nodes.
     """
